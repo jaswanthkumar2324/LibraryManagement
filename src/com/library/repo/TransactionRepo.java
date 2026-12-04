@@ -9,7 +9,7 @@ import java.util.List;
 
 public class TransactionRepo {
 
-    private ArrayList<Transaction> transactions = new ArrayList<>();
+    private List<Transaction> transactions = new ArrayList<>();
 
     public void save(Transaction transaction) {
         if(transaction == null) {
@@ -43,13 +43,14 @@ public class TransactionRepo {
     }
 
     public List<Transaction> findByMemberId(String mid) {
-        String id = mid.trim();
-        if(id == null || id.isBlank()) {
-            throw new IllegalArgumentException("Id cannot be Empty");
+        if (mid == null || mid.isBlank()) {
+            throw new IllegalArgumentException("Member ID cannot be empty.");
         }
+
+        String id = mid.trim();
         ArrayList<Transaction> tran = new ArrayList<>();
         for(Transaction trans : transactions) {
-            if(trans.getMember().getMemberId().equals(id)) {
+            if(trans.getMember().getMemberId().equalsIgnoreCase(id)) {
                tran.add(trans);
             }
         }
@@ -78,7 +79,7 @@ public class TransactionRepo {
         String mId = memberId.trim();
         for(Transaction trans : transactions) {
             if(trans.getStatus() == TransactionStatus.ISSUED) {
-                if(trans.getMember().getMemberId().equals(mId)) {
+                if(trans.getMember().getMemberId().equalsIgnoreCase(mId)) {
                     tran.add(trans);
                 }
             }

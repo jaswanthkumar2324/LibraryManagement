@@ -29,6 +29,10 @@ public class Transaction {
             throw new IllegalArgumentException("Dates cannot be null");
         }
 
+        if (issueDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Issue date cannot be in the future");
+        }
+
         if (dueDate.isBefore(issueDate)) {
             throw new IllegalArgumentException("Due date cannot be before issue date");
         }
@@ -85,18 +89,26 @@ public class Transaction {
             throw new IllegalArgumentException("Return date cannot be before issue date");
         }
 
+        if (returnDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Return date cannot be in the future");
+        }
+
         this.returnDate = returnDate;
         this.status = TransactionStatus.RETURNED;
     }
 
 
     public long calculateFine() {
-        if (returnDate == null) {
+        LocalDate fineDate = status == TransactionStatus.RETURNED
+                ? returnDate
+                : LocalDate.now();
+
+        if (fineDate == null) {
             return 0;
         }
 
         long overdueDays = java.time.temporal.ChronoUnit.DAYS.between(
-                dueDate, returnDate
+                dueDate, fineDate
         );
 
         return Math.max(0, overdueDays) * 5;

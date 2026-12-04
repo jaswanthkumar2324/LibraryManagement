@@ -34,6 +34,10 @@ public class TransactionService {
 
 
 
+        if (nextTransactionId <= 0) {
+            throw new IllegalStateException("Transaction ID capacity has been exhausted.");
+        }
+
         Member member = memberService.getMemberById(memberId);
 
         if (!member.isActive()) {
@@ -44,6 +48,26 @@ public class TransactionService {
 
         if (book.getAvailableCopies() <= 0) {
             throw new IllegalStateException("No copies available");
+        }
+
+        String canonicalMemberId = member.getMemberId();
+
+        boolean alreadyIssued = transactionRepo.findActiveByMemberId(canonicalMemberId)
+                .stream()
+                .anyMatch(transaction -> transaction.getBook().getId() == bookId);
+
+        if (alreadyIssued) {
+            throw new IllegalStateException(
+                    "This member has already borrowed this book and must return it first."
+            );
+        }
+
+        long activeBookCount = transactionRepo.findActiveByMemberId(canonicalMemberId).size();
+
+        if (activeBookCount >= 3) {
+            throw new IllegalStateException(
+                    "Borrowing limit reached. A member can have a maximum of 3 active books."
+            );
         }
 
         book.issueCopy();
@@ -89,8 +113,15 @@ public class TransactionService {
             throw new IllegalStateException("Book already Returned");
         }
 
-        transaction.getBook().returnCopy();
+        Book book = transaction.getBook();
+        if (book.getAvailableCopies() >= book.getTotalCopies()) {
+            throw new IllegalStateException(
+                    "Cannot return this transaction because book inventory is already fully available."
+            );
+        }
+
         transaction.markReturned(LocalDate.now());
+        book.returnCopy();
 
 
 
@@ -120,12 +151,16 @@ public class TransactionService {
     }
 
     public List<Transaction> getTransactionsByMember(String memberId) {
-        memberService.getMemberById(memberId);
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("Member ID cannot be empty.");
+        }
         return transactionRepo.findByMemberId(memberId);
     }
 
     public List<Transaction> getTransactionsByBook(int bookId) {
-        bookService.getBookById(bookId);
+        if (bookId <= 0) {
+            throw new IllegalArgumentException("Book ID must be positive.");
+        }
         return transactionRepo.findByBookId(bookId);
     }
 
@@ -145,5 +180,17 @@ public class TransactionService {
         }
 
         return overdueTransactions;
+    }
+
+    public List<Transaction> getActiveTransactions() {
+        List<Transaction> activeTransactions = new ArrayList<>();
+
+        for (Transaction transaction : transactionRepo.findAll()) {
+            if (transaction.getStatus() == TransactionStatus.ISSUED) {
+                activeTransactions.add(transaction);
+            }
+        }
+
+        return activeTransactions;
     }
 }

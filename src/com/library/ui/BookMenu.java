@@ -71,29 +71,78 @@ public class BookMenu {
         }
     }
 
+
     private void addBook() {
         System.out.println("\n===== ADD NEW BOOK =====");
 
-        System.out.print("Enter Book Title: ");
-        String title = scanner.nextLine();
+        String title;
 
-        System.out.print("Enter Author Name: ");
-        String author = scanner.nextLine();
+        while (true) {
+            System.out.print("Enter Book Title: ");
+            title = scanner.nextLine();
 
-        System.out.print("Enter Category: ");
-        String category = scanner.nextLine();
-
-        System.out.print("Enter Total Copies: ");
-        int totalCopies;
-
-        try {
-            totalCopies = Integer.parseInt(scanner.nextLine());
-
-            if (totalCopies <= 0) {
-                System.out.println("Copies must be greater than zero.");
-                return;
+            if (title.isBlank()) {
+                System.out.println("Title cannot be empty. Try again.");
+                continue;
             }
 
+            if (!title.matches(".*\\p{L}.*")) {
+                System.out.println("Book title must contain at least one letter. Try again.");
+                continue;
+            }
+
+            break;
+        }
+
+        String author;
+
+        while (true) {
+            System.out.print("Enter Author Name: ");
+            author = scanner.nextLine();
+
+            if (author.isBlank()) {
+                System.out.println("Author cannot be empty. Try again.");
+                continue;
+            }
+
+            break;
+        }
+
+        String category;
+
+        while (true) {
+            System.out.print("Enter Category: ");
+            category = scanner.nextLine();
+
+            if (category.isBlank()) {
+                System.out.println("Category cannot be empty. Try again.");
+                continue;
+            }
+
+            break;
+        }
+
+        int totalCopies;
+
+        while (true) {
+            System.out.print("Enter Total Copies: ");
+
+            try {
+                totalCopies = Integer.parseInt(scanner.nextLine());
+
+                if (totalCopies <= 0) {
+                    System.out.println("Copies must be greater than zero. Try again.");
+                    continue;
+                }
+
+                break;
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number. Try again.");
+            }
+        }
+
+        try {
             Book book = bookService.addBook(
                     title, author, category, totalCopies
             );
@@ -101,12 +150,11 @@ public class BookMenu {
             System.out.println("Book added successfully!");
             System.out.println("Generated Book ID: " + book.getId());
 
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid number.");
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
         }
     }
+
 
 
     private void viewBooks() {
@@ -131,8 +179,16 @@ public class BookMenu {
     private void searchBook() {
         System.out.println("\n===== SEARCH BOOK =====");
 
-        System.out.print("Enter Book Title: ");
-        String title = scanner.nextLine();
+        String title;
+        while (true) {
+            System.out.print("Enter Book Title: ");
+            title = scanner.nextLine().trim();
+            if (title.isBlank()) {
+                System.out.println("Title cannot be empty. Try again.");
+            } else {
+                break;
+            }
+        }
 
         try {
             List<Book> books = bookService.searchByTitle(title);
@@ -155,29 +211,63 @@ public class BookMenu {
     private void updateBook() {
         System.out.println("\n===== UPDATE BOOK =====");
 
-        try {
-            System.out.print("Enter Book ID: ");
-            int id = Integer.parseInt(scanner.nextLine());
+        if (bookService.getAllBooks().isEmpty()) {
+            System.out.println("No books registered. Add a book first.");
+            return;
+        }
 
-            bookService.getBookById(id);
+        int id;
+        while (true) {
+            try {
+                System.out.print("Enter Book ID: ");
+                id = Integer.parseInt(scanner.nextLine().trim());
+                bookService.getBookById(id);
+                break;
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid Book ID.");
+            } catch (BookNotFoundException | IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
 
+        String title;
+        while (true) {
             System.out.print("Enter New Title: ");
-            String title = scanner.nextLine();
+            title = scanner.nextLine().trim();
+            if (title.isBlank()) {
+                System.out.println("Title cannot be empty. Try again.");
+            } else if (!title.matches(".*\\p{L}.*")) {
+                System.out.println("Book title must contain at least one letter. Try again.");
+            } else {
+                break;
+            }
+        }
 
+        String author;
+        while (true) {
             System.out.print("Enter New Author: ");
-            String author = scanner.nextLine();
+            author = scanner.nextLine().trim();
+            if (author.isBlank()) {
+                System.out.println("Author cannot be empty. Try again.");
+            } else {
+                break;
+            }
+        }
 
+        String category;
+        while (true) {
             System.out.print("Enter New Category: ");
-            String category = scanner.nextLine();
+            category = scanner.nextLine().trim();
+            if (category.isBlank()) {
+                System.out.println("Category cannot be empty. Try again.");
+            } else {
+                break;
+            }
+        }
 
+        try {
             bookService.updateBook(id, title, author, category);
-
             System.out.println("Book updated successfully!");
-
-        } catch (BookNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid Book ID.");
         } catch (IllegalArgumentException | IllegalStateException e) {
             System.out.println("Error: " + e.getMessage());
         }
@@ -187,45 +277,73 @@ public class BookMenu {
     private void deleteBook() {
         System.out.println("\n===== DELETE BOOK =====");
 
-        try {
-            System.out.print("Enter Book ID: ");
-            int id = Integer.parseInt(scanner.nextLine());
+        if (bookService.getAllBooks().isEmpty()) {
+            System.out.println("No books registered. Add a book first.");
+            return;
+        }
 
-            bookService.deleteBook(id);
+        while (true) {
+            try {
+                System.out.print("Enter Book ID: ");
+                int id = Integer.parseInt(scanner.nextLine().trim());
 
-            System.out.println("Book deleted successfully!");
+                bookService.deleteBook(id);
 
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter a valid Book ID.");
-        } catch (BookNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println("Error: " + e.getMessage());
+                System.out.println("Book deleted successfully!");
+                return;
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid Book ID.");
+            } catch (BookNotFoundException e) {
+                System.out.println("Error: " + e.getMessage() + " Please try again.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage() + " Please try again.");
+            } catch (IllegalStateException e) {
+                System.out.println("Error: " + e.getMessage());
+                return;
+            }
         }
     }
+
 
     private void addCopies() {
         System.out.println("\n===== ADD BOOK COPIES =====");
 
-        try {
-            System.out.print("Enter Book ID: ");
-            int id = Integer.parseInt(scanner.nextLine());
+        if (bookService.getAllBooks().isEmpty()) {
+            System.out.println("No books registered. Add a book first.");
+            return;
+        }
 
-            bookService.getBookById(id);
+        while (true) {
+            try {
+                System.out.print("Enter Book ID: ");
+                int id = Integer.parseInt(scanner.nextLine());
 
-            System.out.print("Enter Number of Copies: ");
-            int quantity = Integer.parseInt(scanner.nextLine());
+                bookService.getBookById(id);
 
-            bookService.addCopies(id, quantity);
+                while (true) {
+                    System.out.print("Enter Number of Copies: ");
 
-            System.out.println("Copies added successfully!");
+                    try {
+                        int quantity = Integer.parseInt(scanner.nextLine());
 
-        } catch (NumberFormatException e) {
-            System.out.println("Please enter valid numbers.");
-        } catch (BookNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        } catch (IllegalArgumentException | IllegalStateException e) {
-            System.out.println("Error: " + e.getMessage());
+                        bookService.addCopies(id, quantity);
+
+                        System.out.println("Copies added successfully!");
+                        return;
+
+                    } catch (NumberFormatException e) {
+                        System.out.println("Please enter a valid number. Try again.");
+                    } catch (IllegalArgumentException | IllegalStateException e) {
+                        System.out.println("Error: " + e.getMessage());
+                    }
+                }
+
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid Book ID. Try again.");
+            } catch (BookNotFoundException | IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+            }
         }
     }
+
 }

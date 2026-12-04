@@ -8,6 +8,8 @@ import com.library.service.BookService;
 import com.library.service.MemberService;
 import com.library.ui.BookMenu;
 import com.library.ui.MemberMenu;
+import com.library.service.TransactionService;
+import com.library.ui.TransactionMenu;
 
 import java.util.Scanner;
 
@@ -18,15 +20,17 @@ public class Main {
     private static final TransactionRepo transactionRepo = new TransactionRepo();
     private static final BookService bookService =
             new BookService(bookRepo, transactionRepo);
-    private static final BookMenu bookMenu =
-            new BookMenu(scanner, bookService);
     private static final MemberRepo memberRepo = new MemberRepo();
-
     private static final MemberService memberService =
             new MemberService(memberRepo, transactionRepo);
-
+    private static final TransactionService transactionService =
+            new TransactionService(transactionRepo, bookService, memberService);
+    private static final BookMenu bookMenu =
+            new BookMenu(scanner, bookService);
     private static final MemberMenu memberMenu =
             new MemberMenu(scanner, memberService);
+    private static final TransactionMenu transactionMenu =
+            new TransactionMenu(scanner, transactionService, bookService, memberService);
 
     public static void main(String[] args) {
         mainMenu();
@@ -43,7 +47,13 @@ public class Main {
             System.out.println("0. Exit Application");
             System.out.print("Enter your choice: ");
 
-            int choice = Integer.parseInt(scanner.nextLine());
+            int choice;
+            try {
+                choice = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException e) {
+                System.out.println("Please enter a valid number.");
+                continue;
+            }
 
 
 
@@ -57,7 +67,7 @@ public class Main {
                     break;
 
                 case 3:
-                    System.out.println("Transaction Management Selected");
+                    transactionMenu.showMenu();
                     break;
 
                 case 0:

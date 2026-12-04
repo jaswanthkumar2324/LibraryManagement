@@ -89,14 +89,23 @@ public class MemberMenu {
         System.out.println("\n===== REGISTER MEMBER =====");
 
         try {
-            System.out.print("Enter Member Name: ");
-            String name = scanner.nextLine();
+            String name;
+            while (true) {
+                System.out.print("Enter Member Name: ");
+                name = scanner.nextLine().trim();
+                try {
+                    memberService.validateName(name);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage() + " Try again.");
+                }
+            }
 
             String email;
 
             while (true) {
                 System.out.print("Enter Email: ");
-                email = scanner.nextLine();
+                email = scanner.nextLine().trim();
 
                 if (email.matches("^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$")) {
                     if (memberService.isEmailRegistered(email)) {
@@ -114,7 +123,7 @@ public class MemberMenu {
 
             while (true) {
                 System.out.print("Enter Phone Number: ");
-                phone = scanner.nextLine();
+                phone = scanner.nextLine().trim();
 
                 if (phone.matches("[6-9][0-9]{9}")) {
                     if (memberService.isPhoneRegistered(phone)) {
@@ -160,8 +169,17 @@ public class MemberMenu {
         System.out.println("\n===== SEARCH MEMBER =====");
 
         try {
-            System.out.print("Enter Member Name: ");
-            String name = scanner.nextLine();
+            String name;
+            while (true) {
+                System.out.print("Enter Member Name: ");
+                name = scanner.nextLine().trim();
+                try {
+                    memberService.validateName(name);
+                    break;
+                } catch (IllegalArgumentException e) {
+                    System.out.println(e.getMessage() + " Try again.");
+                }
+            }
 
             List<Member> members = memberService.searchByName(name);
 
@@ -185,20 +203,26 @@ public class MemberMenu {
     private void viewMemberById() {
         System.out.println("\n===== VIEW MEMBER BY ID =====");
 
-        try {
-            System.out.print("Enter Member ID: ");
-            String memberId = scanner.nextLine();
+        if (!hasMembers()) {
+            return;
+        }
 
-            Member member = memberService.getMemberById(memberId);
+        while (true) {
+            try {
+                System.out.print("Enter Member ID: ");
+                String memberId = scanner.nextLine().trim();
 
-            System.out.println("----------------------------");
-            System.out.println(member);
-            System.out.println("----------------------------");
+                Member member = memberService.getMemberById(memberId);
 
-        } catch (MemberNotFoundException e) {
-            System.out.println("Error: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            System.out.println("Error: " + e.getMessage());
+                System.out.println("----------------------------");
+                System.out.println(member);
+                System.out.println("----------------------------");
+                return;
+            } catch (MemberNotFoundException e) {
+                System.out.println("Error: " + e.getMessage() + " Please try again.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage() + " Please try again.");
+            }
         }
     }
 
@@ -210,17 +234,27 @@ public class MemberMenu {
             return;
         }
 
-        try {
-            System.out.print("Enter Member ID: ");
-            String memberId = scanner.nextLine().trim();
+        String memberId;
+        Member member;
+        while (true) {
+            try {
+                System.out.print("Enter Member ID: ");
+                memberId = scanner.nextLine().trim();
+                member = memberService.getMemberById(memberId);
 
-            Member member = memberService.getMemberById(memberId);
-
-            if (!member.isActive()) {
-                System.out.println("Inactive members cannot be updated.");
-                return;
+                if (!member.isActive()) {
+                    System.out.println("Inactive members cannot be updated. Enter an active Member ID.");
+                    continue;
+                }
+                break;
+            } catch (MemberNotFoundException e) {
+                System.out.println("Error: " + e.getMessage() + " Please try again.");
+            } catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage() + " Please try again.");
             }
+        }
 
+        try {
             boolean running = true;
 
             while (running) {
@@ -337,7 +371,9 @@ public class MemberMenu {
 
             } catch (MemberNotFoundException e) {
                 System.out.println("Invalid Member ID! Please try again.");
-            } catch (IllegalArgumentException | IllegalStateException e) {
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid Member ID! " + e.getMessage() + " Please try again.");
+            } catch (IllegalStateException e) {
                 System.out.println("Error: " + e.getMessage());
                 break;
             }
@@ -362,7 +398,9 @@ public class MemberMenu {
 
             } catch (MemberNotFoundException e) {
                 System.out.println("Invalid Member ID! Please try again.");
-            } catch (IllegalArgumentException | IllegalStateException e) {
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid Member ID! " + e.getMessage() + " Please try again.");
+            } catch (IllegalStateException e) {
                 System.out.println("Error: " + e.getMessage());
                 break;
             }
@@ -387,7 +425,9 @@ public class MemberMenu {
 
             } catch (MemberNotFoundException e) {
                 System.out.println("Invalid Member ID! Please try again.");
-            } catch (IllegalArgumentException | IllegalStateException e) {
+            } catch (IllegalArgumentException e) {
+                System.out.println("Invalid Member ID! " + e.getMessage() + " Please try again.");
+            } catch (IllegalStateException e) {
                 System.out.println("Error: " + e.getMessage());
                 break;
             }
