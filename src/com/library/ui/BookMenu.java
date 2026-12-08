@@ -124,6 +124,10 @@ public class BookMenu {
                 System.out.println("Category cannot be empty. Try again.");
                 continue;
             }
+            if (category.codePoints().noneMatch(Character::isLetter)) {
+                System.out.println("Category must contain at least one letter. Try again.");
+                continue;
+            }
 
             break;
         }
@@ -266,6 +270,8 @@ public class BookMenu {
             category = scanner.nextLine().trim();
             if (category.isBlank()) {
                 System.out.println("Category cannot be empty. Try again.");
+            } else if (category.codePoints().noneMatch(Character::isLetter)) {
+                System.out.println("Category must contain at least one letter. Try again.");
             } else {
                 break;
             }
@@ -353,3 +359,4 @@ public class BookMenu {
     }
 
 }
+

@@ -24,9 +24,7 @@ public class Book {
             throw new IllegalArgumentException("Author cannot be empty");
         }
 
-        if (category == null || category.isBlank()) {
-            throw new IllegalArgumentException("Category cannot be empty");
-        }
+        validateCategory(category);
 
         if (totalCopies <= 0) {
             throw new IllegalArgumentException("Total copies must be positive.");
@@ -79,12 +77,19 @@ public class Book {
         if (author == null || author.isBlank()) {
             throw new IllegalArgumentException("Author cannot be empty");
         }
-        if (category == null || category.isBlank()) {
-            throw new IllegalArgumentException("Category cannot be empty");
-        }
+        validateCategory(category);
         this.title = title.trim();
         this.author = author.trim();
         this.category = category.trim();
+    }
+
+    private static void validateCategory(String category) {
+        if (category == null || category.isBlank()) {
+            throw new IllegalArgumentException("Category cannot be empty");
+        }
+        if (category.codePoints().noneMatch(Character::isLetter)) {
+            throw new IllegalArgumentException("Category must contain at least one letter");
+        }
     }
 
     // Add new copies
@@ -152,3 +157,4 @@ public class Book {
                 + ", Available Copies=" + availableCopies + "]";
     }
 }
+
