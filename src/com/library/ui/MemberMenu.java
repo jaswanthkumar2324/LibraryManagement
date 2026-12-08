@@ -1,6 +1,6 @@
 package com.library.ui;
 
-import com.library.service.MemberService;
+import com.library.service.MemberOperations;
 import com.library.model.Member;
 import com.library.exception.MemberNotFoundException;
 
@@ -10,9 +10,9 @@ import java.util.Scanner;
 public class MemberMenu {
 
     private final Scanner scanner;
-    private final MemberService memberService;
+    private final MemberOperations memberService;
 
-    public MemberMenu(Scanner scanner, MemberService memberService) {
+    public MemberMenu(Scanner scanner, MemberOperations memberService) {
         this.scanner = scanner;
         this.memberService = memberService;
     }
@@ -30,6 +30,7 @@ public class MemberMenu {
         boolean running = true;
 
         while (running) {
+            ConsoleUI.clearScreen();
             System.out.println("\n===== MEMBER MANAGEMENT =====");
             System.out.println("1. Register Member");
             System.out.println("2. View All Members");
@@ -48,9 +49,11 @@ public class MemberMenu {
                 choice = Integer.parseInt(scanner.nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number.");
+                ConsoleUI.pauseForEnter(scanner);
                 continue;
             }
 
+            ConsoleUI.clearScreen();
             switch (choice) {
                 case 1:
                     registerMember();
@@ -81,6 +84,10 @@ public class MemberMenu {
                     break;
                 default:
                     System.out.println("Invalid choice. Try again.");
+            }
+
+            if (choice != 0) {
+                ConsoleUI.pauseForEnter(scanner);
             }
         }
     }

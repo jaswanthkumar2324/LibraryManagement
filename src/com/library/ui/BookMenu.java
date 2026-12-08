@@ -1,6 +1,6 @@
 package com.library.ui;
 
-import com.library.service.BookService;
+import com.library.service.BookOperations;
 import com.library.model.Book;
 import com.library.exception.BookNotFoundException;
 
@@ -11,19 +11,19 @@ import com.library.ui.ConsoleUI;
 public class BookMenu {
 
     private final Scanner scanner;
-    private final BookService bookService;
+    private final BookOperations bookService;
 
-    public BookMenu(Scanner scanner, BookService bookService) {
+    public BookMenu(Scanner scanner, BookOperations bookService) {
         this.scanner = scanner;
         this.bookService = bookService;
     }
 
     public void showMenu() {
-        ConsoleUI.clearScreen();
         boolean running = true;
 
 
         while (running) {
+            ConsoleUI.clearScreen();
             System.out.println("\n===== BOOK MANAGEMENT =====");
             System.out.println("1. Add Book");
             System.out.println("2. View All Books");
@@ -40,9 +40,11 @@ public class BookMenu {
                 choice = Integer.parseInt(scanner.nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number.");
+                ConsoleUI.pauseForEnter(scanner);
                 continue;
             }
 
+            ConsoleUI.clearScreen();
             switch (choice) {
                 case 1:
                     addBook();
@@ -67,6 +69,10 @@ public class BookMenu {
                     break;
                 default:
                     System.out.println("Invalid choice. Try again.");
+            }
+
+            if (choice != 0) {
+                ConsoleUI.pauseForEnter(scanner);
             }
         }
     }

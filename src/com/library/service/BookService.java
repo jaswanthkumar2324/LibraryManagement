@@ -2,22 +2,25 @@
 package com.library.service;
 
 import com.library.model.Book;
-import com.library.repo.BookRepo;
-import com.library.repo.TransactionRepo;
+
+import com.library.repo.BookRepository;
+import com.library.repo.ActiveTransactionLookup;
+
 import com.library.exception.BookNotFoundException;
+import com.library.repo.TransactionRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class BookService {
+public class BookService implements BookOperations {
 
-    private final BookRepo bookRepo;
-    private final TransactionRepo transactionRepo;
+    private final BookRepository bookRepo;
+    private final ActiveTransactionLookup activeTransactions;
     private int nextBookId = 1;
 
-    public BookService(BookRepo bookRepo, TransactionRepo transactionRepo) {
+    public BookService(BookRepository bookRepo, ActiveTransactionLookup activeTransactions) {
         this.bookRepo = bookRepo;
-        this.transactionRepo = transactionRepo;
+        this.activeTransactions = activeTransactions;
     }
 
     public Book addBook(String title, String author, String category, int totalCopies) {
@@ -83,15 +86,13 @@ public class BookService {
             throw new IllegalArgumentException("No changes detected.");
         }
 
-        book.setTitle(newTitle);
-        book.setAuthor(newAuthor);
-        book.setCategory(newCategory);
+        book.updateDetails(newTitle, newAuthor, newCategory);
     }
 
     public void deleteBook(int id) {
         Book book = getBookById(id);
 
-        if (!transactionRepo.findActiveByBookId(book.getId()).isEmpty()) {
+        if (activeTransactions.hasActiveTransactionsForBook(book.getId())) {
             throw new IllegalStateException(
                     "Cannot delete a book with active transactions."
             );

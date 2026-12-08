@@ -7,7 +7,7 @@ import java.util.ArrayList;
 
 import java.util.List;
 
-public class TransactionRepo {
+public class TransactionRepo implements TransactionRepository{
 
     private List<Transaction> transactions = new ArrayList<>();
 
@@ -102,5 +102,15 @@ public class TransactionRepo {
             }
         }
         return tran;
+    }
+
+    @Override
+    public boolean hasActiveTransactionsForBook(int bookId) {
+        return !findActiveByBookId(bookId).isEmpty();
+    }
+
+    @Override
+    public boolean hasActiveTransactionsForMember(String memberId) {
+        return !findActiveByMemberId(memberId).isEmpty();
     }
  }

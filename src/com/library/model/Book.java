@@ -74,23 +74,16 @@ public class Book {
         return totalCopies;
     }
 
-    // Setters
-    public void setTitle(String title) {
+    public void updateDetails(String title, String author, String category) {
         validateTitle(title);
-        this.title = title.trim();
-    }
-
-    public void setAuthor(String author) {
         if (author == null || author.isBlank()) {
             throw new IllegalArgumentException("Author cannot be empty");
         }
-        this.author = author.trim();
-    }
-
-    public void setCategory(String category) {
         if (category == null || category.isBlank()) {
             throw new IllegalArgumentException("Category cannot be empty");
         }
+        this.title = title.trim();
+        this.author = author.trim();
         this.category = category.trim();
     }
 

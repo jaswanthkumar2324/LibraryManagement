@@ -18,7 +18,7 @@ public class TransactionCaseSensitivityTest {
         BookService bookService = new BookService(bookRepo, transactionRepo);
         MemberService memberService = new MemberService(memberRepo, transactionRepo);
         TransactionService transactionService = new TransactionService(
-                transactionRepo, bookService, memberService);
+                transactionRepo, bookRepo, memberRepo);
 
         memberService.registerMember(
                 "Reader", "reader@example.com", "9876543210");

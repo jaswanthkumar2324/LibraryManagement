@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class BookRepo {
+public class BookRepo implements BookRepository{
 
     private final List<Book> books = new ArrayList<>();
 

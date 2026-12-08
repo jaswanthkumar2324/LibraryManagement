@@ -58,18 +58,27 @@ public class Member {
         return active;
     }
 
-    public void setName(String name) {
+    public void changeName(String name) {
         validateName(name);
         this.name = name.trim();
     }
 
-    public void setEmail(String email) {
+    public void changeEmail(String email) {
         validateEmail(email);
         this.email = email.trim().toLowerCase(Locale.ROOT);
     }
 
-    public void setPhoneNumber(String phoneNumber) {
+    public void changePhoneNumber(String phoneNumber) {
         validatePhoneNumber(phoneNumber);
+        this.phoneNumber = phoneNumber.trim();
+    }
+
+    public void updateDetails(String name, String email, String phoneNumber) {
+        validateName(name);
+        validateEmail(email);
+        validatePhoneNumber(phoneNumber);
+        this.name = name.trim();
+        this.email = email.trim().toLowerCase(Locale.ROOT);
         this.phoneNumber = phoneNumber.trim();
     }
 

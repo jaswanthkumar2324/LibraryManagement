@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-public class MemberRepo {
+public class MemberRepo implements MemberRepository{
 
     private final List<Member> members = new ArrayList<>();
 

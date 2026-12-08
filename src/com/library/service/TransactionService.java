@@ -5,29 +5,33 @@ import com.library.model.Book;
 import com.library.model.Member;
 import com.library.model.Transaction;
 import com.library.model.TransactionStatus;
-import com.library.repo.TransactionRepo;
+import com.library.repo.BookRepository;
+import com.library.repo.MemberRepository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import com.library.exception.TransactionNotFoundException;
+import com.library.exception.BookNotFoundException;
+import com.library.exception.MemberNotFoundException;
+import com.library.repo.TransactionRepository;
 
-public class TransactionService {
+public class TransactionService implements TransactionOperations {
 
-    private final TransactionRepo transactionRepo;
-    private final BookService bookService;
-    private final MemberService memberService;
+    private final TransactionRepository transactionRepo;
+    private final BookRepository bookRepository;
+    private final MemberRepository memberRepository;
     private int nextTransactionId = 1;
 
     public TransactionService(
-            TransactionRepo transactionRepo,
-            BookService bookService,
-            MemberService memberService) {
+            TransactionRepository transactionRepo,
+            BookRepository bookRepository,
+            MemberRepository memberRepository) {
 
         this.transactionRepo = transactionRepo;
-        this.bookService = bookService;
-        this.memberService = memberService;
+        this.bookRepository = bookRepository;
+        this.memberRepository = memberRepository;
     }
 
     public Transaction issueBook(int bookId, String memberId) {
@@ -38,13 +42,25 @@ public class TransactionService {
             throw new IllegalStateException("Transaction ID capacity has been exhausted.");
         }
 
-        Member member = memberService.getMemberById(memberId);
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("Member ID cannot be empty.");
+        }
+        Member member = memberRepository.findById(memberId.trim());
+        if (member == null) {
+            throw new MemberNotFoundException("Member not found with ID: " + memberId);
+        }
 
         if (!member.isActive()) {
             throw new IllegalStateException("Member is inactive");
         }
 
-        Book book = bookService.getBookById(bookId);
+        if (bookId <= 0) {
+            throw new IllegalArgumentException("Book ID must be positive.");
+        }
+        Book book = bookRepository.findById(bookId);
+        if (book == null) {
+            throw new BookNotFoundException("Book not found with ID: " + bookId);
+        }
 
         if (book.getAvailableCopies() <= 0) {
             throw new IllegalStateException("No copies available");
@@ -165,7 +181,12 @@ public class TransactionService {
     }
 
     public List<Transaction> getActiveTransactionsByMember(String memberId) {
-        memberService.getMemberById(memberId);
+        if (memberId == null || memberId.isBlank()) {
+            throw new IllegalArgumentException("Member ID cannot be empty.");
+        }
+        if (memberRepository.findById(memberId.trim()) == null) {
+            throw new MemberNotFoundException("Member not found with ID: " + memberId);
+        }
         return transactionRepo.findActiveByMemberId(memberId);
     }
 

@@ -1,5 +1,7 @@
 package com.library.ui;
 
+import java.util.Scanner;
+
 public class ConsoleUI {
 
     public static void clearScreen() {
@@ -16,5 +18,11 @@ public class ConsoleUI {
     public static void printMessage(String message) {
         System.out.println("\n" + message);
         System.out.println("========================================");
+    }
+
+    public static void pauseForEnter(Scanner scanner) {
+        System.out.print("\nPress Enter to continue...");
+        System.out.flush();
+        scanner.nextLine();
     }
 }

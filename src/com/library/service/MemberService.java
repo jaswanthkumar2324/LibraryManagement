@@ -2,23 +2,26 @@
 package com.library.service;
 
 import com.library.model.Member;
-import com.library.repo.MemberRepo;
-import com.library.repo.TransactionRepo;
+
+import com.library.repo.MemberRepository;
+import com.library.repo.ActiveTransactionLookup;
+
 import com.library.exception.MemberNotFoundException;
+import com.library.repo.TransactionRepository;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
 
-public class MemberService {
+public class MemberService implements MemberOperations {
 
-    private final MemberRepo memberRepo;
-    private final TransactionRepo transactionRepo;
+    private final MemberRepository memberRepo;
+    private final ActiveTransactionLookup activeTransactions;
     private int nextMemberNumber = 1;
 
-    public MemberService(MemberRepo memberRepo, TransactionRepo transactionRepo) {
+    public MemberService(MemberRepository memberRepo, ActiveTransactionLookup activeTransactions) {
         this.memberRepo = memberRepo;
-        this.transactionRepo = transactionRepo;
+        this.activeTransactions = activeTransactions;
     }
 
     public Member getMemberById(String memberId) {
@@ -133,9 +136,7 @@ public class MemberService {
             throw new IllegalArgumentException("No changes detected.");
         }
 
-        member.setName(normalizedName);
-        member.setEmail(normalizedEmail);
-        member.setPhoneNumber(normalizedPhone);
+        member.updateDetails(normalizedName, normalizedEmail, normalizedPhone);
     }
 
     public void updateMemberName(String memberId, String name) {
@@ -151,7 +152,7 @@ public class MemberService {
             );
         }
 
-        member.setName(normalizedName);
+        member.changeName(normalizedName);
     }
 
     public void updateMemberEmail(String memberId, String email) {
@@ -171,7 +172,7 @@ public class MemberService {
             throw new IllegalArgumentException("Email already registered.");
         }
 
-        member.setEmail(normalizedEmail);
+        member.changeEmail(normalizedEmail);
     }
 
     public void updateMemberPhone(String memberId, String phone) {
@@ -191,7 +192,7 @@ public class MemberService {
             throw new IllegalArgumentException("Phone number already registered.");
         }
 
-        member.setPhoneNumber(normalizedPhone);
+        member.changePhoneNumber(normalizedPhone);
     }
 
     public void deactivateMember(String memberId) {
@@ -201,7 +202,7 @@ public class MemberService {
             throw new IllegalStateException("Member is already inactive.");
         }
 
-        if (!transactionRepo.findActiveByMemberId(member.getMemberId()).isEmpty()) {
+        if (activeTransactions.hasActiveTransactionsForMember(member.getMemberId())) {
             throw new IllegalStateException(
                     "Cannot deactivate member with active transactions."
             );
@@ -223,7 +224,7 @@ public class MemberService {
     public void deleteMember(String memberId) {
         Member member = getMemberById(memberId);
 
-        if (!transactionRepo.findActiveByMemberId(member.getMemberId()).isEmpty()) {
+        if (activeTransactions.hasActiveTransactionsForMember(member.getMemberId())) {
             throw new IllegalStateException(
                     "Cannot delete a member with active transactions."
             );

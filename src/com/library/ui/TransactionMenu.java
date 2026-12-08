@@ -2,9 +2,9 @@ package com.library.ui;
 
 import com.library.model.Book;
 import com.library.model.TransactionStatus;
-import com.library.service.TransactionService;
-import com.library.service.BookService;
-import com.library.service.MemberService;
+import com.library.service.TransactionOperations;
+import com.library.service.BookOperations;
+import com.library.service.MemberOperations;
 import com.library.model.Transaction;
 import com.library.exception.TransactionNotFoundException;
 import com.library.exception.BookNotFoundException;
@@ -20,15 +20,15 @@ import java.util.Scanner;
 public class TransactionMenu {
 
     private final Scanner scanner;
-    private final TransactionService transactionService;
-    private final BookService bookService;
-    private final MemberService memberService;
+    private final TransactionOperations transactionService;
+    private final BookOperations bookService;
+    private final MemberOperations memberService;
 
     public TransactionMenu(
             Scanner scanner,
-            TransactionService transactionService,
-            BookService bookService,
-            MemberService memberService) {
+            TransactionOperations transactionService,
+            BookOperations bookService,
+            MemberOperations memberService) {
 
         this.scanner = scanner;
         this.transactionService = transactionService;
@@ -439,9 +439,11 @@ public class TransactionMenu {
                 choice = Integer.parseInt(scanner.nextLine());
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a valid number.");
+                ConsoleUI.pauseForEnter(scanner);
                 continue;
             }
 
+            ConsoleUI.clearScreen();
             switch (choice) {
                 case 1:
                     issueBook();
@@ -472,6 +474,10 @@ public class TransactionMenu {
                     break;
                 default:
                     System.out.println("Invalid choice. Try again.");
+            }
+
+            if (choice != 0) {
+                ConsoleUI.pauseForEnter(scanner);
             }
         }
     }

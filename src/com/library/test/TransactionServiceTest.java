@@ -24,8 +24,8 @@ public class TransactionServiceTest {
         TransactionService transactionService =
                 new TransactionService(
                         transactionRepo,
-                        bookService,
-                        memberService
+                        bookRepo,
+                        memberRepo
                 );
         Member m1 = new Member("101", "jack", "jack@gmail.com", "9030856454", LocalDate.now(), true);
         Book b1 = new Book(1,"java", "gorilla", "Programming", 5, 5);
