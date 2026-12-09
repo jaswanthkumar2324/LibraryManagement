@@ -164,12 +164,7 @@ public class MemberMenu {
             return;
         }
 
-        for (Member member : members) {
-            System.out.println("----------------------------");
-            System.out.println(member);
-        }
-
-        System.out.println("----------------------------");
+        printMembers(members);
     }
 
     private void searchMember() {
@@ -195,12 +190,7 @@ public class MemberMenu {
                 return;
             }
 
-            for (Member member : members) {
-                System.out.println("----------------------------");
-                System.out.println(member);
-            }
-
-            System.out.println("----------------------------");
+            printMembers(members);
 
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
@@ -221,9 +211,7 @@ public class MemberMenu {
 
                 Member member = memberService.getMemberById(memberId);
 
-                System.out.println("----------------------------");
-                System.out.println(member);
-                System.out.println("----------------------------");
+                printMembers(List.of(member));
                 return;
             } catch (MemberNotFoundException e) {
                 System.out.println("Error: " + e.getMessage() + " Please try again.");
@@ -231,6 +219,14 @@ public class MemberMenu {
                 System.out.println("Error: " + e.getMessage() + " Please try again.");
             }
         }
+    }
+
+    private void printMembers(List<Member> members) {
+        ConsoleUI.printTable(new String[]{"Member ID", "Name", "Email", "Phone", "Registered", "Status"},
+                members.stream().map(member -> new String[]{
+                        member.getMemberId(), member.getName(), member.getEmail(), member.getPhoneNumber(),
+                        member.getRegistrationDate().toString(), member.isActive() ? "Active" : "Inactive"
+                }).toList());
     }
 
 

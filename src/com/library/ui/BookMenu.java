@@ -177,12 +177,11 @@ public class BookMenu {
             return;
         }
 
-        for (Book book : books) {
-            System.out.println("----------------------------");
-            System.out.println(book);
-        }
-
-        System.out.println("----------------------------");
+        ConsoleUI.printTable(new String[]{"ID", "Title", "Author", "Category", "Total Copies", "Available Copies"},
+                books.stream().map(book -> new String[]{
+                        String.valueOf(book.getId()), book.getTitle(), book.getAuthor(), book.getCategory(),
+                        String.valueOf(book.getTotalCopies()), String.valueOf(book.getAvailableCopies())
+                }).toList());
     }
 
 
@@ -208,10 +207,11 @@ public class BookMenu {
                 return;
             }
 
-            for (Book book : books) {
-                System.out.println("----------------------------");
-                System.out.println(book);
-            }
+            ConsoleUI.printTable(new String[]{"ID", "Title", "Author", "Category", "Total Copies", "Available Copies"},
+                    books.stream().map(book -> new String[]{
+                            String.valueOf(book.getId()), book.getTitle(), book.getAuthor(), book.getCategory(),
+                            String.valueOf(book.getTotalCopies()), String.valueOf(book.getAvailableCopies())
+                    }).toList());
 
         } catch (IllegalArgumentException e) {
             System.out.println("Error: " + e.getMessage());
